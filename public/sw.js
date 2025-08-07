@@ -76,7 +76,8 @@ self.addEventListener("push", (event) => {
         icon: "/icon-192x192.png",
       },
     ],
-    tag: `push-notification-${Date.now()}`, // 使用时间戳确保唯一性
+    // 相同tag系统通知只显示一次，为测试方便，使用时间戳确保唯一性
+    tag: `push-notification-${Date.now()}`,
     renotify: true,
     silent: false,
   };
@@ -107,9 +108,7 @@ self.addEventListener("push", (event) => {
 // 通知点击事件
 self.addEventListener("notificationclick", (event) => {
   console.log("Notification clicked:", event);
-
   event.notification.close();
-
   if (event.action === "close") {
     return;
   }
@@ -164,23 +163,3 @@ self.addEventListener("fetch", (event) => {
     })
   );
 });
-
-// self.addEventListener('push', function(event) {
-//   const options = {
-//     body: event.data.text(),
-//     icon: '/icon.png',
-//     badge: '/badge.png',
-//     vibrate: [100, 50, 100],
-//   };
-
-//   event.waitUntil(
-//     self.registration.showNotification('Push Notification', options)
-//   );
-// });
-
-// self.addEventListener('notificationclick', function(event) {
-//   event.notification.close();
-//   event.waitUntil(
-//     clients.openWindow('http://localhost:5173')
-//   );
-// });

@@ -2,6 +2,10 @@
 
 这是一个使用NestJS实现的Service Worker推送通知演示项目。
 
+## 启动时注意
+1. 修改push.service.ts 中 proxy的地址
+
+
 ## 功能特性
 
 - ✅ Service Worker注册和管理
