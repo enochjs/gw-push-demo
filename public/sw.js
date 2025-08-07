@@ -1,0 +1,145 @@
+// Service Worker for Push Notifications
+const CACHE_NAME = "push-demo-v1";
+const urlsToCache = ["/", "/index.html", "/app.js", "/manifest.json"];
+
+// 安装事件
+self.addEventListener("install", (event) => {
+  console.log("Service Worker installing...");
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => {
+      console.log("Opened cache");
+      return cache.addAll(urlsToCache);
+    })
+  );
+});
+
+// 激活事件
+self.addEventListener("activate", (event) => {
+  console.log("Service Worker activating...");
+  event.waitUntil(
+    caches.keys().then((cacheNames) => {
+      return Promise.all(
+        cacheNames.map((cacheName) => {
+          if (cacheName !== CACHE_NAME) {
+            console.log("Deleting old cache:", cacheName);
+            return caches.delete(cacheName);
+          }
+        })
+      );
+    })
+  );
+});
+
+// 推送事件
+self.addEventListener("push", (event) => {
+  console.log("Push event received:", event);
+
+  let notificationData = {
+    title: "新通知",
+    body: "您有一条新消息",
+    icon: "/icon-192x192.png",
+    badge: "/badge-72x72.png",
+    data: {},
+    timestamp: new Date().toISOString(),
+  };
+
+  if (event.data) {
+    try {
+      const data = event.data.json();
+      notificationData = {
+        ...notificationData,
+        ...data,
+      };
+    } catch (error) {
+      console.error("Failed to parse push data:", error);
+    }
+  }
+
+  const options = {
+    body: notificationData.body,
+    icon: notificationData.icon,
+    badge: notificationData.badge,
+    data: notificationData.data,
+    timestamp: new Date(notificationData.timestamp).getTime(),
+    requireInteraction: true,
+    actions: [
+      {
+        action: "open",
+        title: "打开",
+        icon: "/icon-192x192.png",
+      },
+      {
+        action: "close",
+        title: "关闭",
+        icon: "/icon-192x192.png",
+      },
+    ],
+    tag: "push-notification",
+    renotify: true,
+  };
+
+  event.waitUntil(
+    self.registration.showNotification(notificationData.title, options)
+  );
+});
+
+// 通知点击事件
+self.addEventListener("notificationclick", (event) => {
+  console.log("Notification clicked:", event);
+
+  event.notification.close();
+
+  if (event.action === "close") {
+    return;
+  }
+
+  event.waitUntil(
+    clients
+      .matchAll({
+        type: "window",
+        includeUncontrolled: true,
+      })
+      .then((clientList) => {
+        // 检查是否已经有打开的窗口
+        for (const client of clientList) {
+          if (client.url === self.location.origin && "focus" in client) {
+            return client.focus();
+          }
+        }
+
+        // 如果没有打开的窗口，则打开新窗口
+        if (clients.openWindow) {
+          return clients.openWindow("/");
+        }
+      })
+  );
+});
+
+// 通知关闭事件
+self.addEventListener("notificationclose", (event) => {
+  console.log("Notification closed:", event);
+});
+
+// 消息事件（用于与主线程通信）
+self.addEventListener("message", (event) => {
+  console.log("Message received in Service Worker:", event.data);
+
+  if (event.data && event.data.type === "SKIP_WAITING") {
+    self.skipWaiting();
+  }
+});
+
+// 获取事件（用于缓存策略）
+self.addEventListener("fetch", (event) => {
+  event.respondWith(
+    caches.match(event.request).then((response) => {
+      // 如果缓存中有响应，则返回缓存的响应
+      if (response) {
+        return response;
+      }
+
+      // 否则从网络获取
+      return fetch(event.request);
+    })
+  );
+});
