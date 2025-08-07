@@ -39,7 +39,7 @@ async function testNotification() {
       body: '这是一个测试通知',
       icon: '/icon-192x192.png',
       badge: '/badge-72x72.png',
-      tag: 'test-notification',
+      tag: `test-notification-${Date.now()}`,
       requireInteraction: false,
       silent: false,
       vibrate: [200, 100, 200]

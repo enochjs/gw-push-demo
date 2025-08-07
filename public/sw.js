@@ -76,10 +76,9 @@ self.addEventListener("push", (event) => {
         icon: "/icon-192x192.png",
       },
     ],
-    tag: "push-notification",
+    tag: `push-notification-${Date.now()}`, // 使用时间戳确保唯一性
     renotify: true,
     silent: false,
-    vibrate: [200, 100, 200],
   };
 
   console.log("Showing notification with title:", notificationData.title);
