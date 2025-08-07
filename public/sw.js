@@ -78,8 +78,9 @@ self.addEventListener("push", (event) => {
     renotify: true,
   };
 
+  // 消息进来了但是没有出通知弹框
   event.waitUntil(
-    self.registration.showNotification(notificationData.title, options)
+    self.registration.showNotification('push-notification', options)
   );
 });
 
