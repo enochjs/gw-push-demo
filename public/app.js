@@ -21,6 +21,11 @@ class PushNotificationManager {
       try {
         const registration = await navigator.serviceWorker.register("/sw.js");
         console.log("Service Worker registered:", registration);
+        
+        // 等待Service Worker激活
+        await navigator.serviceWorker.ready;
+        console.log("Service Worker ready");
+        
         this.updateStatus(
           "serviceWorkerStatus",
           `Service Worker: 已注册 (${registration.scope})`
@@ -213,14 +218,14 @@ class PushNotificationManager {
 
       console.log('Showing manual notification:', notificationData);
 
-      // 显示通知
+      // 显示通知 - 使用更简单的选项确保兼容性
       await registration.showNotification(notificationData.title, {
         body: notificationData.body,
         icon: notificationData.icon,
         badge: notificationData.badge,
         data: notificationData.data,
         timestamp: new Date(notificationData.timestamp).getTime(),
-        requireInteraction: true,
+        requireInteraction: false, // 改为false，允许通知自动消失
         actions: [
           {
             action: 'open',
@@ -233,10 +238,13 @@ class PushNotificationManager {
             icon: '/icon-192x192.png'
           }
         ],
-        tag: 'manual-notification',
+        tag: `${"manual-notification"}-${Date.now()}` ,
         renotify: true,
         silent: false,
-        vibrate: [200, 100, 200]
+        vibrate: [200, 100, 200],
+        // 添加更多选项确保通知能正确显示
+        dir: 'ltr',
+        lang: 'zh-CN'
       });
 
       this.showNotification('手动通知已触发！', 'success');

@@ -63,7 +63,7 @@ self.addEventListener("push", (event) => {
     badge: notificationData.badge,
     data: notificationData.data,
     timestamp: new Date(notificationData.timestamp).getTime(),
-    requireInteraction: true,
+    requireInteraction: false, // 改为false，允许通知自动消失
     actions: [
       {
         action: "open",
@@ -85,7 +85,7 @@ self.addEventListener("push", (event) => {
   console.log("Showing notification with title:", notificationData.title);
   console.log("Notification options:", options);
 
-  // 修复：使用正确的标题参数而不是固定字符串
+  // 确保通知能正确显示，即使在浏览器关闭时
   event.waitUntil(
     self.registration
       .showNotification(notificationData.title, options)
@@ -94,6 +94,13 @@ self.addEventListener("push", (event) => {
       })
       .catch((error) => {
         console.error("Failed to show notification:", error);
+        // 如果显示失败，尝试使用更简单的选项
+        return self.registration.showNotification(notificationData.title, {
+          body: notificationData.body,
+          icon: notificationData.icon,
+          tag: `${"push-notification-fallback"}-${Date.now()}`,
+          // vibrate: [100, 50, 100],
+        });
       })
   );
 });
@@ -158,3 +165,23 @@ self.addEventListener("fetch", (event) => {
     })
   );
 });
+
+// self.addEventListener('push', function(event) {
+//   const options = {
+//     body: event.data.text(),
+//     icon: '/icon.png',
+//     badge: '/badge.png',
+//     vibrate: [100, 50, 100],
+//   };
+
+//   event.waitUntil(
+//     self.registration.showNotification('Push Notification', options)
+//   );
+// });
+
+// self.addEventListener('notificationclick', function(event) {
+//   event.notification.close();
+//   event.waitUntil(
+//     clients.openWindow('http://localhost:5173')
+//   );
+// });
