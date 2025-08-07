@@ -115,6 +115,16 @@
             transform: translateY(-2px);
         }
 
+        .btn-warning {
+            background: #ffc107;
+            color: #212529;
+        }
+
+        .btn-warning:hover {
+            background: #e0a800;
+            transform: translateY(-2px);
+        }
+
         .btn:disabled {
             background: #ccc;
             cursor: not-allowed;
@@ -229,6 +239,7 @@
             <button id="subscribeBtn" class="btn btn-primary">订阅推送</button>
             <button id="unsubscribeBtn" class="btn btn-secondary" disabled>取消订阅</button>
             <button id="testNotificationBtn" class="btn btn-success" disabled>发送测试通知</button>
+            <button id="manualNotificationBtn" class="btn btn-warning">手动触发通知</button>
         </div>
 
         <div class="notification-form">

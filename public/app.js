@@ -178,6 +178,74 @@ class PushNotificationManager {
     await this.sendNotification({ title, body });
   }
 
+  async sendManualNotification() {
+    try {
+      // 检查通知权限
+      if (Notification.permission !== 'granted') {
+        const permission = await Notification.requestPermission();
+        if (permission !== 'granted') {
+          this.showNotification('需要通知权限才能显示通知', 'error');
+          return;
+        }
+      }
+
+      // 检查Service Worker是否可用
+      if (!('serviceWorker' in navigator) || !('Notification' in window)) {
+        this.showNotification('浏览器不支持通知功能', 'error');
+        return;
+      }
+
+      // 获取Service Worker注册
+      const registration = await navigator.serviceWorker.ready;
+      
+      // 创建通知数据
+      const notificationData = {
+        title: '手动触发通知',
+        body: '这是一个手动触发的通知测试！',
+        icon: '/icon-192x192.png',
+        badge: '/badge-72x72.png',
+        data: {
+          url: window.location.href,
+          timestamp: new Date().toISOString()
+        },
+        timestamp: new Date().toISOString()
+      };
+
+      console.log('Showing manual notification:', notificationData);
+
+      // 显示通知
+      await registration.showNotification(notificationData.title, {
+        body: notificationData.body,
+        icon: notificationData.icon,
+        badge: notificationData.badge,
+        data: notificationData.data,
+        timestamp: new Date(notificationData.timestamp).getTime(),
+        requireInteraction: true,
+        actions: [
+          {
+            action: 'open',
+            title: '打开',
+            icon: '/icon-192x192.png'
+          },
+          {
+            action: 'close',
+            title: '关闭',
+            icon: '/icon-192x192.png'
+          }
+        ],
+        tag: 'manual-notification',
+        renotify: true,
+        silent: false,
+        vibrate: [200, 100, 200]
+      });
+
+      this.showNotification('手动通知已触发！', 'success');
+    } catch (error) {
+      console.error('Manual notification failed:', error);
+      this.showNotification('手动触发通知失败: ' + error.message, 'error');
+    }
+  }
+
   async sendNotification(notification) {
     try {
       const response = await fetch("/push/send-notification", {
@@ -322,6 +390,20 @@ class PushNotificationManager {
           console.error("Send custom notification failed:", error);
           this.showNotification(
             "发送自定义通知失败: " + error.message,
+            "error"
+          );
+        }
+      });
+
+    document
+      .getElementById("manualNotificationBtn")
+      .addEventListener("click", async () => {
+        try {
+          await this.sendManualNotification();
+        } catch (error) {
+          console.error("Manual notification failed:", error);
+          this.showNotification(
+            "手动触发通知失败: " + error.message,
             "error"
           );
         }

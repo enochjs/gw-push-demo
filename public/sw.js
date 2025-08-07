@@ -55,6 +55,8 @@ self.addEventListener("push", (event) => {
     }
   }
 
+  console.log("Notification data:", notificationData);
+
   const options = {
     body: notificationData.body,
     icon: notificationData.icon,
@@ -76,11 +78,23 @@ self.addEventListener("push", (event) => {
     ],
     tag: "push-notification",
     renotify: true,
+    silent: false,
+    vibrate: [200, 100, 200],
   };
 
-  // 消息进来了但是没有出通知弹框
+  console.log("Showing notification with title:", notificationData.title);
+  console.log("Notification options:", options);
+
+  // 修复：使用正确的标题参数而不是固定字符串
   event.waitUntil(
-    self.registration.showNotification('push-notification', options)
+    self.registration
+      .showNotification(notificationData.title, options)
+      .then(() => {
+        console.log("Notification shown successfully");
+      })
+      .catch((error) => {
+        console.error("Failed to show notification:", error);
+      })
   );
 });
 
