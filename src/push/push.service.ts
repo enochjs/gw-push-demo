@@ -7,7 +7,15 @@ export class PushService {
 
   constructor() {
     // 生成VAPID密钥对
-    this.vapidKeys = webpush.generateVAPIDKeys();
+    // 换成 固定 固定的一对 VAPID key
+    // this.vapidKeys = webpush.generateVAPIDKeys();
+
+    this.vapidKeys = {
+      publicKey: 'BIrhvojf0UuPFVimkyFU0OHcPbYyDYGSX3Z2Z8r77D8dzUPrWWOja76asRFCQPxrGJvJnpnizKqu1rSArH0XMoc',
+      privateKey: 'tjBf30detTM42ctrz1EFIMZk6xQH7E_d0XJFoKhy5_4'
+    }
+
+    console.log('====vapidKeys', this.vapidKeys)
     
     // 设置VAPID详情
     webpush.setVapidDetails(
